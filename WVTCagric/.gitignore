@@ -1,0 +1,121 @@
+# Python/Django
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+*.env
+*.env.*
+!.env.example
+
+# Django
+*.log
+*.pot
+*.mo
+*.sqlite3
+migrations/
+*.migrations
+local_settings.py
+settings.py
+*.local
+*.bak
+
+# Supabase
+supabase/config.toml
+supabase/.temp
+supabase/.branches
+supabase/.migrations
+supabase/data/
+supabase/storage/
+supabase/functions/
+.supabase/
+
+# Media and Static Files
+media/
+staticfiles/
+*.media
+*.static
+
+# IDE and Editor Files
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+*.code-workspace
+*.swp
+*.swo
+*.tmp
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node.js/Frontend (if using JavaScript libraries)
+node_modules/
+npm-debug.log
+yarn-error.log
+/dist
+/build
+/coverage
+*.min.js.map
+*.min.css.map
+
+# Testing and Coverage
+.coverage
+coverage/
+*.cover
+*.lcov
+htmlcov/
+
+# Build and Distribution
+dist/
+build/
+*.egg-info/
+*.egg
+*.whl
+
+# Sensitive Files
+secrets.json
+credentials.json
+*.key
+*.pem
+*.cert
+*.secret
+*.token
+
+# Cache and Temporary Files
+*.cache
+*.bak
+*.backup
+*.swp
+*.swo
+*.tmp
+*.temp
+*.pid
+*.seed
+*.pid.lock
+
+# Documentation
+docs/_build/
+docs/build/
+
+# Miscellaneous
+*.prof
+*.dump
+*.sql
+*.db
+*.bak
+*.backup
+*.log.gz
+*.log.*
+
+# Project-Specific Exclusions (Add any custom files or directories here)
+# Example:
+# my_custom_folder/
+# sensitive_data.csv

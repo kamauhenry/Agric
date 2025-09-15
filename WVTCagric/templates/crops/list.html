@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Crops - Agriculture Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-seedling"></i> Crop Management</h1>
+        <a href="{% url 'crops:create' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Add New Crop
+        </a>
+    </div>
+</div>
+
+<!-- Filter and Search -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <form method="GET" class="d-flex">
+            <input type="text" class="form-control me-2" name="search" placeholder="Search crops..." value="{{ request.GET.search }}">
+            <select class="form-select me-2" name="status">
+                <option value="">All Status</option>
+                <option value="planned" {% if request.GET.status == 'planned' %}selected{% endif %}>Planned</option>
+                <option value="planted" {% if request.GET.status == 'planted' %}selected{% endif %}>Planted</option>
+                <option value="germinated" {% if request.GET.status == 'germinated' %}selected{% endif %}>Germinated</option>
+                <option value="harvested" {% if request.GET.status == 'harvested' %}selected{% endif %}>Harvested</option>
+            </select>
+            <button class="btn btn-outline-secondary" type="submit">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group" role="group">
+            <input type="radio" class="btn-check" name="view" id="cardView" checked>
+            <label class="btn btn-outline-primary" for="cardView">
+                <i class="fas fa-th-large"></i> Cards
+            </label>
+            <input type="radio" class="btn-check" name="view" id="tableView">
+            <label class="btn btn-outline-primary" for="tableView">
+                <i class="fas fa-list"></i> Table
+            </label>
+        </div>
+    </div>
+</div>
+
+<!-- Card View -->
+<div id="cardViewContent" class="row">
+    {% for crop in crops %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 crop-card" data-status="{{ crop.status }}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">{{ crop.crop_type.name }}</h6>
+                    <span class="badge bg-{% if crop.status == 'harvested' %}success{% elif crop.status == 'planted' %}primary{% else %}secondary{% endif %}">
+                        {{ crop.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ crop.field_name }}</h5>
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <small class="text-muted">Planted</small>
+                            <div class="fw-bold">{{ crop.planting_date|date:"M d" }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Days Old</small>
+                            <div class="fw-bold">{{ crop.days_since_planting }}</div>
+                        </div>
+                    </div>
+                    {% if crop.area_size %}
+                        <p class="card-text">
+                            <i class="fas fa-ruler-combined"></i> 
+                            {{ crop.area_size }} {{ crop.get_area_unit_display }}
+                        </p>
+                    {% endif %}
+                    {% if crop.is_overdue_harvest %}
+                        <div class="alert alert-warning py-2">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            Harvest overdue!
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <div class="btn-group w-100" role="group">
+                        <a href="{% url 'crops:detail' crop.pk %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'crops:update' crop.pk %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-seedling fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No Crops Found</h4>
+                <p class="text-muted">Start by adding your first crop to track its progress.</p>
+                <a href="{% url 'crops:create' %}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Add Your First Crop
+                </a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Table View (initially hidden) -->
+<div id="tableViewContent" class="d-none">
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th>Crop Type</th>
+                    <th>Status</th>
+                    <th>Planted Date</th>
+                    <th>Days Old</th>
+                    <th>Area</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for crop in crops %}
+                    <tr class="{% if crop.is_overdue_harvest %}table-warning{% endif %}">
+                        <td>
+                            {{ crop.field_name }}
+                            {% if crop.is_overdue_harvest %}
+                                <i class="fas fa-exclamation-triangle text-warning ms-2" title="Harvest overdue"></i>
+                            {% endif %}
+                        </td>
+                        <td>{{ crop.crop_type.name }}</td>
+                        <td>
+                            <span class="badge bg-{% if crop.status == 'harvested' %}success{% elif crop.status == 'planted' %}primary{% else %}secondary{% endif %}">
+                                {{ crop.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ crop.planting_date|date:"M d, Y" }}</td>
+                        <td>{{ crop.days_since_planting }} days</td>
+                        <td>
+                            {% if crop.area_size %}
+                                {{ crop.area_size }} {{ crop.get_area_unit_display }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'crops:detail' crop.pk %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'crops:update' crop.pk %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if crops.has_other_pages %}
+    <nav aria-label="Crops pagination">
+        <ul class="pagination justify-content-center">
+            {% if crops.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ crops.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                        Previous
+                    </a>
+                </li>
+            {% endif %}
+            
+            {% for num in crops.paginator.page_range %}
+                {% if crops.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if crops.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ crops.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                        Next
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // View Toggle Functionality
+    const cardView = document.getElementById('cardView');
+    const tableView = document.getElementById('tableView');
+    const cardViewContent = document.getElementById('cardViewContent');
+    const tableViewContent = document.getElementById('tableViewContent');
+
+    cardView.addEventListener('change', function() {
+        if (this.checked) {
+            cardViewContent.classList.remove('d-none');
+            tableViewContent.classList.add('d-none');
+        }
+    });
+
+    tableView.addEventListener('change', function() {
+        if (this.checked) {
+            cardViewContent.classList.add('d-none');
+            tableViewContent.classList.remove('d-none');
+        }
+    });
+
+    // Auto-submit search form on select change
+    document.querySelector('select[name="status"]').addEventListener('change', function() {
+        this.form.submit();
+    });
+});
+</script>
+{% endblock %}
